@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cloud Pulse - High Performance Docker Dashboard for AWS EC2 Deployments">
+  <title>Cloud Pulse - Container Status Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glow"></div>
+
+  <div class="app-container">
+    <!-- Navbar Header -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">
+          <div class="pulse-ring"></div>
+          <div class="pulse-core"></div>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Cloud Pulse</span>
+          <span class="brand-subtitle">EC2 Container Node</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-badge" id="container-status-badge">
+          <span class="status-dot"></span>
+          <span class="status-text" id="status-text">CONNECTING...</span>
+        </div>
+        <button id="btn-refresh" class="btn btn-secondary" title="Refresh metrics">
+          <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="dashboard-grid">
+      <!-- System Overview Banner -->
+      <section class="hero-card glass-panel">
+        <div class="hero-content">
+          <span class="hero-pill">AWS EC2 Docker Node</span>
+          <h1 class="hero-title">Containerized Application Status</h1>
+          <p class="hero-description">
+            Live operational telemetry from your Docker instance running on AWS EC2. Monitor system memory, host node details, process uptime, and endpoint availability.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label">Host Node ID</span>
+            <span class="meta-value" id="host-id">Detecting...</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Deployment Environment</span>
+            <span class="meta-value highlight" id="env-tag">production</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Key Metrics Row -->
+      <section class="metrics-row">
+        <!-- Metric Card 1: Memory Usage -->
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-title">RAM Utilization</span>
+            <span class="metric-badge" id="mem-percent-badge">0%</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value-large" id="mem-usage-text">0 MB</div>
+            <div class="metric-subtext" id="mem-total-text">of 0 MB total</div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="mem-progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Card 2: CPU Cores -->
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-title">CPU Hardware</span>
+            <span class="metric-badge info">Active</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value-large" id="cpu-count-text">0 Cores</div>
+            <div class="metric-subtext" id="cpu-model-text">Detecting CPU model...</div>
+          </div>
+        </div>
+
+        <!-- Metric Card 3: Process Uptime -->
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-title">Container Uptime</span>
+            <span class="metric-badge success">Online</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value-large" id="process-uptime-text">0s</div>
+            <div class="metric-subtext" id="system-uptime-text">System Uptime: 0s</div>
+          </div>
+        </div>
+
+        <!-- Metric Card 4: Architecture -->
+        <div class="metric-card glass-panel">
+          <div class="metric-header">
+            <span class="metric-title">OS Architecture</span>
+            <span class="metric-badge">Linux</span>
+          </div>
+          <div class="metric-body">
+            <div class="metric-value-large" id="platform-text">x64</div>
+            <div class="metric-subtext" id="server-time-text">Syncing time...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two Column Detail Section -->
+      <div class="details-grid">
+        <!-- API Tester Panel -->
+        <section class="glass-panel panel-card">
+          <div class="panel-header">
+            <h2>Interactive Endpoint Verification</h2>
+            <p>Execute live HTTP calls to test container responses</p>
+          </div>
+          <div class="api-controls">
+            <div class="btn-group">
+              <button id="btn-test-health" class="btn btn-pill">GET /api/health</button>
+              <button id="btn-test-status" class="btn btn-pill">GET /api/status</button>
+              <button id="btn-test-echo" class="btn btn-pill">POST /api/echo</button>
+            </div>
+          </div>
+          <div class="console-box">
+            <div class="console-header">
+              <span class="console-title">HTTP Response Output</span>
+              <span class="console-status" id="response-status">200 OK</span>
+            </div>
+            <pre class="console-code" id="response-output">Click an endpoint above to view output...</pre>
+          </div>
+        </section>
+
+        <!-- Deployment Info Checklist Panel -->
+        <section class="glass-panel panel-card">
+          <div class="panel-header">
+            <h2>AWS EC2 Deployment Readiness</h2>
+            <p>Verification items for container execution</p>
+          </div>
+          <ul class="checklist">
+            <li class="check-item">
+              <div class="check-icon-wrap active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="check-content">
+                <strong>Docker Daemon Running</strong>
+                <span>Container is successfully started and listening on 0.0.0.0</span>
+              </div>
+            </li>
+            <li class="check-item">
+              <div class="check-icon-wrap active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="check-content">
+                <strong>Port 80 Bound</strong>
+                <span>Port mapping 80:3000 configured via Docker Compose</span>
+              </div>
+            </li>
+            <li class="check-item">
+              <div class="check-icon-wrap active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="check-content">
+                <strong>EC2 Security Group HTTP Access</strong>
+                <span>Inbound Rule set to allow HTTP Traffic (TCP Port 80)</span>
+              </div>
+            </li>
+            <li class="check-item">
+              <div class="check-icon-wrap active">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="check-content">
+                <strong>Container Restart Policy</strong>
+                <span>Set to `always` for automatic startup after host reboots</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Cloud Pulse Dashboard &bull; Docker Containerized Web App &bull; Deployed on AWS EC2</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

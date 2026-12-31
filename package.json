@@ -1,0 +1,23 @@
+{
+  "name": "aws-ec2-docker-demo",
+  "version": "1.0.0",
+  "description": "Production ready containerized web application for AWS EC2 deployment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "docker",
+    "aws",
+    "ec2",
+    "express",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}
